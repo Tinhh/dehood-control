@@ -12,7 +12,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:520px;margin:0 auto;padding:16px 16px 48px}
+main{max-width:520px;margin:0 auto;padding:16px 16px 104px}
 h1{font-size:20px;margin:0;letter-spacing:-.01em}
 h2{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px 14px}
@@ -57,6 +57,25 @@ input:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--go) 4
 .sheet{background:var(--card);border-radius:20px;padding:20px;width:100%;max-width:520px}
 .sheet h3{margin:0 0 6px;font-size:19px}
 .sheet p{margin:0 0 16px;color:var(--mute);font-size:15px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs div{display:flex;width:100%;max-width:520px}
+.tabs button{flex:1;min-height:48px;background:none;font-size:14px;font-weight:650;color:var(--mute);border-radius:10px}
+.tabs button[aria-selected=true]{color:var(--go);background:var(--chip)}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.ed li{display:flex;gap:8px;align-items:center}
+.ed .t{font-weight:650;font-size:17px;font-variant-numeric:tabular-nums;min-width:58px}
+select{flex:1;min-height:44px;padding:8px 10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.x{min-width:44px;min-height:44px;background:var(--chip);color:var(--bad);font-weight:700}
+.chk{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);margin:6px 0;min-height:40px}
+.chk input{width:22px;height:22px;min-height:0;padding:0;accent-color:var(--go)}
+details{border-top:1px solid var(--line);padding:10px 0}
+details:first-child{border-top:0;padding-top:0}
+summary{cursor:pointer;font-size:15px;overflow-wrap:anywhere;list-style-position:outside;margin-left:18px}
+details details{margin-left:18px;padding:8px 0}
+details details summary{font-size:14px}
+.ids{font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:8px;padding:8px;margin:8px 0 4px 18px;max-height:220px;overflow:auto;user-select:all}
+.mini{min-height:36px;padding:6px 12px;font-size:13px;font-weight:650;background:var(--chip);margin-left:18px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -89,6 +108,7 @@ input:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--go) 4
   </section>
 
   <section id="panel" hidden>
+   <div id="tab-main">
     <div class="card" id="statusCard">
       <div class="state"><span class="dot" id="dot"></span><span id="stateText">Đang lấy trạng thái máy shop…</span></div>
       <div class="sub" id="stateSub"></div>
@@ -123,6 +143,40 @@ input:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--go) 4
       <div style="height:12px"></div>
       <button class="btn alt small" type="button" data-cmd="ping">Kiểm tra kết nối máy shop</button>
     </div>
+   </div>
+
+   <div id="tab-lich" hidden>
+    <div class="card">
+      <h2>Khung giờ in</h2>
+      <ul id="edTimes" class="ed"></ul>
+      <div style="height:12px"></div>
+      <div class="row"><input id="edNew" type="time" aria-label="Giờ in mới"><button class="btn alt small" id="edAdd" type="button">Thêm giờ</button></div>
+    </div>
+    <div class="card">
+      <h2>Sàn và bật tắt</h2>
+      <label class="chk"><input type="checkbox" id="edTk"> In TikTok</label>
+      <label class="chk"><input type="checkbox" id="edSp"> In Shopee</label>
+      <label class="chk"><input type="checkbox" id="edOn"> Bật lịch in tự động</label>
+      <div style="height:12px"></div>
+      <button class="btn" id="edSave" type="button" disabled>Lưu lịch</button>
+      <button class="link" id="edReset" type="button" hidden>Bỏ thay đổi</button>
+      <div class="msg" id="edMsg" role="status"></div>
+    </div>
+   </div>
+
+   <div id="tab-su" hidden>
+    <div class="card">
+      <h2>Lịch sử lượt in</h2>
+      <div id="runs"><div class="empty">Đang tải…</div></div>
+      <div class="sub">Có các lượt in từ 27/12/2026, giữ 60 ngày. Bấm vào lượt để xem từng nhóm, bấm vào nhóm để xem mã đơn.</div>
+    </div>
+   </div>
+
+    <nav class="tabs" aria-label="Mục"><div role="tablist">
+      <button type="button" role="tab" data-tab="main" aria-selected="true">Điều khiển</button>
+      <button type="button" role="tab" data-tab="lich" aria-selected="false">Lịch in</button>
+      <button type="button" role="tab" data-tab="su" aria-selected="false">Lịch sử</button>
+    </div></nav>
   </section>
 </main>
 
@@ -146,7 +200,7 @@ input:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--go) 4
   // Cau hinh web cua project Firebase rieng dehood-control (khoa cong khai cua web, khong phai khoa may chu).
   var firebaseConfig = { apiKey: "AIzaSyBRv72fDIa8k9rbtTkzSeLsdOIJ3tQD90M", authDomain: "dehood-control.firebaseapp.com", projectId: "dehood-control", storageBucket: "dehood-control.firebasestorage.app", messagingSenderId: "546104644648", appId: "1:546104644648:web:a242b5a44b8033c1be111d" };
   var HAN_MS = 180000, SONG_MS = 150000;
-  var NHAN = { 'ping': 'Kiểm tra kết nối', 'in-tiktok': 'In TikTok', 'in-shopee': 'In Shopee', 'lich-bat': 'Bật lịch in', 'lich-tat': 'Tắt lịch in' };
+  var NHAN = { 'ping': 'Kiểm tra kết nối', 'in-tiktok': 'In TikTok', 'in-shopee': 'In Shopee', 'lich-bat': 'Bật lịch in', 'lich-tat': 'Tắt lịch in', 'lich-luu': 'Lưu lịch in' };
   var TRANG_THAI = { 'cho': 'Đang gửi', 'nhan': 'Máy đã nhận', 'dang-chay': 'Đang chạy', 'xong': 'Xong', 'loi': 'Lỗi', 'tu-choi': 'Không chạy', 'het-han': 'Hết hạn' };
   var $ = function (id) { return document.getElementById(id); };
   var show = function (id, on) { $(id).hidden = !on; };
@@ -170,9 +224,10 @@ input:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--go) 4
   var auth = firebase.auth(), db = firebase.firestore();
   auth.languageCode = 'vi';
   var me = null, st = null, cmds = [], unsub = [], busySend = false, stErr = '', cmdErr = '';
+  var draft = null, edSig = '', runs = null, runsOn = false, runsErr = '', runsSig = '', openRuns = {};
 
   function view(name) { ['loading', 'login', 'denied', 'panel'].forEach(function (x) { show(x, x === name); }); }
-  function stop() { unsub.forEach(function (f) { try { f(); } catch (e) { } }); unsub = []; st = null; cmds = []; }
+  function stop() { unsub.forEach(function (f) { try { f(); } catch (e) { } }); unsub = []; st = null; cmds = []; draft = null; runs = null; runsOn = false; }
 
   auth.onAuthStateChanged(function (user) {
     stop(); me = null;
@@ -182,7 +237,7 @@ input:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--go) 4
       var u = snap.exists ? snap.data() : null;
       show('whoBox', true); $('who').textContent = (u && u.name) || user.email || '';
       if (!u || u.disabled === true || u.isOwner !== true) { view('denied'); return; }
-      me = user; view('panel'); listen(); render();
+      me = user; view('panel'); tab('main'); listen(); render();
     }).catch(function (e) { show('whoBox', true); $('who').textContent = ''; view('denied'); $('denied').querySelector('.sub').textContent = loi(e); });
   });
 
@@ -250,17 +305,107 @@ input:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--go) 4
       if (note) li.appendChild(el('span', 'note', note));
       list.appendChild(li);
     });
+    renderEd(on, running, waiting);
   }
   setInterval(render, 5000);
+
+  // ---------------------------------------------------------------- Lich in: sua bang lich roi gui ca bang cho may shop
+  function lichMay() {
+    if (!st || !st.capNhat) return null;
+    var only = {}, g = (st.gio || []).slice().sort(); Object.keys(st.chiSan || {}).sort().forEach(function (k) { if (g.indexOf(k) >= 0) only[k] = st.chiSan[k]; });
+    return { gio: g, chiSan: only, tiktok: st.tiktok !== false, shopee: st.shopee !== false, bat: !!st.lichBat };
+  }
+  function sig(o) { return o ? JSON.stringify([o.gio, Object.keys(o.chiSan).sort().map(function (k) { return k + '=' + o.chiSan[k]; }), o.tiktok, o.shopee, o.bat]) : ''; }
+  function renderEd(on, running, waiting) {
+    var may = lichMay(), dirty = !!draft && sig(draft) !== sig(may);
+    if (!dirty) draft = may ? JSON.parse(JSON.stringify(may)) : null;
+    var d = draft, s = sig(d) + '|' + (d ? 1 : 0);
+    if (s !== edSig) {
+      edSig = s; var ul = $('edTimes'); ul.textContent = '';
+      if (!d) ul.appendChild(el('li', 'empty', 'Chưa có thông tin lịch từ máy shop.'));
+      else if (!d.gio.length) ul.appendChild(el('li', 'empty', 'Chưa có khung giờ nào.'));
+      (d ? d.gio : []).forEach(function (t) {
+        var li = el('li'), sel = document.createElement('select'), x = el('button', 'x', '×');
+        li.appendChild(el('span', 't', t));
+        [['', 'Cả hai sàn'], ['TikTok', 'Chỉ TikTok'], ['Shopee', 'Chỉ Shopee']].forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; sel.appendChild(op); });
+        sel.value = d.chiSan[t] || ''; sel.setAttribute('aria-label', 'Sàn in lúc ' + t);
+        sel.addEventListener('change', function () { if (sel.value) draft.chiSan[t] = sel.value; else delete draft.chiSan[t]; render(); });
+        x.type = 'button'; x.setAttribute('aria-label', 'Xóa giờ ' + t);
+        x.addEventListener('click', function () { draft.gio = draft.gio.filter(function (g) { return g !== t; }); delete draft.chiSan[t]; render(); });
+        li.appendChild(sel); li.appendChild(x); ul.appendChild(li);
+      });
+      $('edTk').checked = !!(d && d.tiktok); $('edSp').checked = !!(d && d.shopee); $('edOn').checked = !!(d && d.bat);
+    }
+    ['edTk', 'edSp', 'edOn', 'edAdd', 'edNew'].forEach(function (id) { $(id).disabled = !d; });
+    show('edReset', dirty);
+    var why = !d ? '' : !dirty ? '' : !on ? 'Máy shop chưa mở app nên chưa lưu được.' : running ? 'Đang có lượt in chạy, xong mới lưu được.' : waiting ? 'Đang chờ máy shop nhận lệnh…' : !d.tiktok && !d.shopee ? 'Phải bật ít nhất một sàn.' : d.bat && !d.gio.length ? 'Bật lịch thì phải có ít nhất một khung giờ.' : '';
+    $('edSave').disabled = !(dirty && !why && !busySend);
+    var m = $('edMsg'), last = null; cmds.forEach(function (c) { if (!last && c.loai === 'lich-luu') last = c; });
+    if (why) { m.className = 'msg'; m.textContent = why; }
+    else if (dirty) { m.className = 'msg'; m.textContent = 'Có thay đổi chưa lưu.'; }
+    else if (last && Date.now() - (last.taoLuc || 0) < 120000 && last.ghiChu) { var t = trangThaiLenh(last); m.className = 'msg ' + (t === 'xong' ? 'good' : t === 'tu-choi' || t === 'loi' || t === 'het-han' ? 'bad' : ''); m.textContent = last.ghiChu; }
+    else { m.className = 'msg'; m.textContent = ''; }
+  }
+  $('edAdd').addEventListener('click', function () {
+    var t = $('edNew').value; if (!draft || !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) { $('edNew').focus(); return; }
+    if (draft.gio.indexOf(t) < 0) { draft.gio.push(t); draft.gio.sort(); } $('edNew').value = ''; render();
+  });
+  $('edTk').addEventListener('change', function () { if (draft) { draft.tiktok = $('edTk').checked; render(); } });
+  $('edSp').addEventListener('change', function () { if (draft) { draft.shopee = $('edSp').checked; render(); } });
+  $('edOn').addEventListener('change', function () { if (draft) { draft.bat = $('edOn').checked; render(); } });
+  $('edReset').addEventListener('click', function () { draft = null; edSig = ''; render(); });
+  $('edSave').addEventListener('click', function () { if (draft) send('lich-luu', { gio: draft.gio.slice(), chiSan: JSON.parse(JSON.stringify(draft.chiSan)), tiktok: draft.tiktok, shopee: draft.shopee, bat: draft.bat }); });
+
+  // ---------------------------------------------------------------- Lich su luot in (chi tai khi mo muc nay)
+  function ngay(r) { var m = /^(\d\d)\/(\d\d)\/\d{4} (\d\d:\d\d)/.exec(r.batDau || ''); return m ? m[1] + '/' + m[2] + ' ' + m[3] : ''; }
+  function renderRuns() {
+    var box = $('runs'), s = runsErr + '|' + (runs ? JSON.stringify(runs.map(function (r) { return [r.id, r.capNhat, r.daGui, r.tinhTrang]; })) : '-');
+    if (s === runsSig) return; runsSig = s;
+    Array.prototype.forEach.call(box.querySelectorAll('details[data-k]'), function (x) { openRuns[x.getAttribute('data-k')] = x.open; });   // giu cac muc dang mo khi ve lai
+    box.textContent = '';
+    if (runsErr) { box.appendChild(el('div', 'empty', runsErr)); return; }
+    if (!runs) { box.appendChild(el('div', 'empty', 'Đang tải…')); return; }
+    if (!runs.length) { box.appendChild(el('div', 'empty', 'Chưa có lượt in nào được ghi lại.')); return; }
+    runs.forEach(function (r) {
+      var d = document.createElement('details'), sm = el('summary', '', ngay(r) + ' • ' + (r.san || '') + ' • ' + (r.daGui || 0) + '/' + (r.tong || 0) + ' đơn' + (r.daHuy ? ' • loại ' + r.daHuy + ' đơn hủy' : ''));
+      sm.appendChild(el('span', 'note', r.tinhTrang || '')); d.appendChild(sm); d.setAttribute('data-k', r.id); d.open = !!openRuns[r.id];
+      (r.nhom || []).forEach(function (g, i) {
+        var gd = document.createElement('details'), key = r.id + '#' + i, ids = (g.ma || []).map(String);
+        var gs = el('summary', '', (g.sku || '—') + (g.phanLoai ? ' — ' + g.phanLoai : '') + ' • ' + (g.soDon || 0) + ' đơn' + (g.slSP != null ? ' • ' + g.slSP + ' SP' : ''));
+        gs.appendChild(el('span', 'tag ' + (/Đã gửi in/.test(g.trangThai || '') ? 'xong' : /hủy/i.test(g.trangThai || '') ? 'tu-choi' : 'cho'), g.trangThai || '')); if (g.ten) gs.appendChild(el('span', 'note', g.ten));
+        gd.appendChild(gs); gd.setAttribute('data-k', key); gd.open = !!openRuns[key];
+        if (ids.length) {
+          gd.appendChild(el('div', 'ids', ids.join('\n')));
+          var cp = el('button', 'mini', 'Sao chép ' + ids.length + ' mã đơn'); cp.type = 'button';
+          cp.addEventListener('click', function () { try { navigator.clipboard.writeText(ids.join('\n')).then(function () { cp.textContent = 'Đã sao chép'; }, function () { cp.textContent = 'Không sao chép được, hãy bôi đen để chép'; }); } catch (e) { cp.textContent = 'Không sao chép được, hãy bôi đen để chép'; } });
+          gd.appendChild(cp);
+        }
+        d.appendChild(gd);
+      });
+      box.appendChild(d);
+    });
+  }
+  function listenRuns() {
+    if (runsOn || !me) return; runsOn = true;
+    unsub.push(db.collection('luotin').orderBy('luc', 'desc').limit(40).onSnapshot(function (q) { runs = q.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; }); runsErr = ''; renderRuns(); }, function (e) { runsErr = loi(e); renderRuns(); }));
+  }
+  function tab(name) {
+    ['main', 'lich', 'su'].forEach(function (t) { show('tab-' + t, t === name); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === name ? 'true' : 'false'); });
+    if (name === 'su') { listenRuns(); renderRuns(); }
+    window.scrollTo(0, 0);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-tab')); }); });
 
   function note(text, kind) {
     var m = $('sendMsg'); m.textContent = text; m.className = 'msg ' + (kind || ''); m.dataset.hold = '1';
     clearTimeout(note.t); note.t = setTimeout(function () { delete m.dataset.hold; render(); }, 6000);
   }
-  function send(loai) {
+  function send(loai, thamSo) {
     if (!me || busySend || !NHAN[loai]) return;
     busySend = true; render();
-    db.collection('dieukhien_lenh').add({ loai: loai, uid: me.uid, trangThai: 'cho', taoLuc: Date.now() })
+    var lenh = { loai: loai, uid: me.uid, trangThai: 'cho', taoLuc: Date.now() }; if (thamSo) lenh.thamSo = thamSo;
+    db.collection('dieukhien_lenh').add(lenh)
       .then(function () { note('Đã gửi lệnh “' + NHAN[loai] + '”.', 'good'); })
       .catch(function (e) { note(loi(e), 'bad'); })
       .then(function () { busySend = false; render(); });
