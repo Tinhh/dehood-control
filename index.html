@@ -233,9 +233,6 @@ details details summary{font-size:14px;font-weight:500}
       <button class="link" id="edReset" type="button" hidden>Bỏ thay đổi</button>
       <div class="msg" id="edMsg" role="status"></div>
     </div>
-   </div>
-
-   <div id="tab-su" hidden>
     <div class="card">
       <h2>Lịch sử lượt in</h2>
       <div id="runs"><div class="empty">Đang tải…</div></div>
@@ -267,7 +264,6 @@ details details summary{font-size:14px;font-weight:500}
     <nav class="tabs" aria-label="Mục"><div role="tablist">
       <button type="button" role="tab" data-tab="main" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V4h10v4M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v6H7z"/></svg>Điều khiển</button>
       <button type="button" role="tab" data-tab="lich" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Lịch in</button>
-      <button type="button" role="tab" data-tab="su" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Lịch sử</button>
       <button type="button" role="tab" data-tab="bc" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Báo cáo</button>
       <button type="button" role="tab" data-tab="ns" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.4 2.8-5 6-5s5.500 1.600 6 5M16 5.200a3.200 3.200 0 0 1 0 5.600M18 15.300c1.700.700 2.700 2.300 3 4.700"/></svg>Nhân sự</button>
     </div></nav>
@@ -489,9 +485,9 @@ details details summary{font-size:14px;font-weight:500}
     unsub.push(db.collection('luotin').orderBy('luc', 'desc').limit(40).onSnapshot(function (q) { runs = q.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; }); runsErr = ''; renderRuns(); }, function (e) { runsErr = loi(e); renderRuns(); }));
   }
   function tab(name) {
-    ['main', 'lich', 'su', 'bc', 'ns'].forEach(function (t) { show('tab-' + t, t === name); });
+    ['main', 'lich', 'bc', 'ns'].forEach(function (t) { show('tab-' + t, t === name); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === name ? 'true' : 'false'); });
-    if (name === 'su') { listenRuns(); renderRuns(); }
+    if (name === 'lich') { listenRuns(); renderRuns(); }
     if (name === 'bc') { listenBc(); if (bcLoai === 'll') renderBc(); else openTd(); }
     if (name === 'ns') { listenNs(); renderNs(); }
     window.scrollTo(0, 0);
