@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14181f">
+<title>Dehood Control</title>
+<style>
+:root{--bg:#f3f4f1;--card:#fff;--ink:#14181f;--mute:#667085;--line:#e3e5e0;--go:#0b6b57;--go-ink:#fff;--warn:#a15c00;--bad:#b42318;--ok:#0b6b57;--chip:#eef0ec;--shadow:0 1px 2px rgba(20,24,31,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#191d24;--ink:#eef0f2;--mute:#98a2b3;--line:#2a303a;--go:#2fb893;--go-ink:#06231c;--warn:#f0b34a;--bad:#ff7a6b;--ok:#2fb893;--chip:#232934;--shadow:none}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}
+h2{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px 14px}
+.who{font-size:13px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+button{font:inherit;color:inherit;border:0;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn{display:block;width:100%;min-height:56px;padding:12px 16px;font-weight:650;font-size:17px;background:var(--go);color:var(--go-ink)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.alt{background:var(--chip);color:var(--ink)}
+.btn.small{min-height:44px;font-size:15px}
+.link{background:none;color:var(--mute);font-size:14px;padding:8px;text-decoration:underline}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.state{display:flex;align-items:center;gap:10px;font-weight:650;font-size:17px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--mute);flex:none}
+.dot.on{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 22%,transparent)}
+.dot.off{background:var(--bad)}
+.dot.run{background:var(--warn);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sub{font-size:14px;color:var(--mute);margin-top:6px;overflow-wrap:anywhere}
+.kv{font-size:15px;margin-top:10px;overflow-wrap:anywhere}
+.kv b{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.chip{background:var(--chip);border-radius:999px;padding:4px 10px;font-size:14px;font-variant-numeric:tabular-nums}
+.chip small{color:var(--mute)}
+ul{list-style:none;margin:0;padding:0}
+li{padding:10px 0;border-top:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}
+li:first-child{border-top:0;padding-top:0}
+li:last-child{padding-bottom:0}
+.tag{display:inline-block;font-size:12px;font-weight:650;border-radius:6px;padding:1px 7px;margin-left:6px;background:var(--chip);color:var(--mute);vertical-align:1px}
+.tag.xong{color:var(--ok)} .tag.loi,.tag.het-han{color:var(--bad)} .tag.dang-chay,.tag.cho,.tag.nhan,.tag.tu-choi{color:var(--warn)}
+.note{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.empty{color:var(--mute);font-size:15px}
+.msg{margin-top:12px;font-size:15px}
+.msg:empty{display:none}
+.msg.bad{color:var(--bad)} .msg.good{color:var(--ok)}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
+input{width:100%;min-height:52px;padding:12px 14px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px}
+input:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--go) 45%,transparent);outline-offset:2px}
+.veil{position:fixed;inset:0;background:rgba(10,12,16,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px;z-index:10}
+.sheet{background:var(--card);border-radius:20px;padding:20px;width:100%;max-width:520px}
+.sheet h3{margin:0 0 6px;font-size:19px}
+.sheet p{margin:0 0 16px;color:var(--mute);font-size:15px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>Dehood Control</h1>
+    <div id="whoBox" hidden><span class="who" id="who"></span> <button class="link" id="outBtn" type="button">Đăng xuất</button></div>
+  </div>
+
+  <section id="loading" class="card"><div class="empty">Đang kiểm tra đăng nhập…</div></section>
+
+  <section id="login" class="card" hidden>
+    <h2>Đăng nhập chủ shop</h2>
+    <form id="loginForm" autocomplete="on">
+      <label for="user">Email</label>
+      <input id="user" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="pass">Mật khẩu</label>
+      <input id="pass" name="password" type="password" autocomplete="current-password" required>
+      <div style="height:16px"></div>
+      <button class="btn" id="loginBtn" type="submit">Đăng nhập</button>
+      <div class="msg bad" id="loginMsg" role="alert"></div>
+    </form>
+    <button class="link" id="resetBtn" type="button">Đặt / quên mật khẩu</button>
+  </section>
+
+  <section id="denied" class="card" hidden>
+    <div class="state"><span class="dot off"></span><span>Tài khoản này không có quyền điều khiển</span></div>
+    <div class="sub">Chỉ tài khoản chủ shop dùng được trang này.</div>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="card" id="statusCard">
+      <div class="state"><span class="dot" id="dot"></span><span id="stateText">Đang lấy trạng thái máy shop…</span></div>
+      <div class="sub" id="stateSub"></div>
+      <div class="kv" id="lastBox" hidden><b>Lượt gần nhất</b><span id="last"></span></div>
+      <div class="kv" id="larkBox" hidden><b>Báo Lark</b><span id="lark"></span></div>
+    </div>
+
+    <div class="card">
+      <h2>In đơn ngay</h2>
+      <div class="two">
+        <button class="btn" type="button" data-cmd="in-tiktok">In TikTok</button>
+        <button class="btn" type="button" data-cmd="in-shopee">In Shopee</button>
+      </div>
+      <div class="msg" id="sendMsg" role="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>Lịch in tự động</h2>
+      <div class="state"><span id="schedText">…</span></div>
+      <div class="chips" id="times"></div>
+      <button class="btn alt small" type="button" id="schedBtn" disabled>…</button>
+    </div>
+
+    <div class="card">
+      <h2>Các lượt in hôm nay</h2>
+      <ul id="today"></ul>
+    </div>
+
+    <div class="card">
+      <h2>Lệnh đã gửi từ web</h2>
+      <ul id="cmds"></ul>
+      <div style="height:12px"></div>
+      <button class="btn alt small" type="button" data-cmd="ping">Kiểm tra kết nối máy shop</button>
+    </div>
+  </section>
+</main>
+
+<div class="veil" id="veil" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+    <h3 id="askTitle"></h3>
+    <p id="askText"></p>
+    <div class="two">
+      <button class="btn alt" type="button" id="askNo">Thôi</button>
+      <button class="btn" type="button" id="askYes">In</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+(function () {
+  'use strict';
+  // Cau hinh web cua project Firebase rieng dehood-control (khoa cong khai cua web, khong phai khoa may chu).
+  var firebaseConfig = { apiKey: "AIzaSyBRv72fDIa8k9rbtTkzSeLsdOIJ3tQD90M", authDomain: "dehood-control.firebaseapp.com", projectId: "dehood-control", storageBucket: "dehood-control.firebasestorage.app", messagingSenderId: "546104644648", appId: "1:546104644648:web:a242b5a44b8033c1be111d" };
+  var HAN_MS = 180000, SONG_MS = 150000;
+  var NHAN = { 'ping': 'Kiểm tra kết nối', 'in-tiktok': 'In TikTok', 'in-shopee': 'In Shopee', 'lich-bat': 'Bật lịch in', 'lich-tat': 'Tắt lịch in' };
+  var TRANG_THAI = { 'cho': 'Đang gửi', 'nhan': 'Máy đã nhận', 'dang-chay': 'Đang chạy', 'xong': 'Xong', 'loi': 'Lỗi', 'tu-choi': 'Không chạy', 'het-han': 'Hết hạn' };
+  var $ = function (id) { return document.getElementById(id); };
+  var show = function (id, on) { $(id).hidden = !on; };
+  function emailFor(text) {
+    var e = String(text || '').trim().toLowerCase();
+    return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) ? e : '';
+  }
+  function loi(err) {
+    var c = (err && err.code) || '';
+    if (c.indexOf('permission-denied') >= 0) return 'Không có quyền, hoặc giờ điện thoại bị lệch (bật Giờ tự động rồi thử lại).';
+    if (c.indexOf('unavailable') >= 0 || c.indexOf('network') >= 0) return 'Mất kết nối mạng, thử lại.';
+    if (c.indexOf('wrong-password') >= 0 || c.indexOf('user-not-found') >= 0 || c.indexOf('invalid-credential') >= 0 || c.indexOf('invalid-login') >= 0 || c.indexOf('invalid-email') >= 0) return 'Sai email hoặc mật khẩu.';
+    if (c.indexOf('too-many-requests') >= 0) return 'Thử sai quá nhiều lần, chờ vài phút rồi thử lại.';
+    if (c.indexOf('user-disabled') >= 0) return 'Tài khoản đã bị khóa.';
+    return 'Chưa làm được, thử lại.';
+  }
+  function gio(ms) { var d = new Date(ms); var p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getHours()) + ':' + p(d.getMinutes()); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  var auth = firebase.auth(), db = firebase.firestore();
+  auth.languageCode = 'vi';
+  var me = null, st = null, cmds = [], unsub = [], busySend = false, stErr = '', cmdErr = '';
+
+  function view(name) { ['loading', 'login', 'denied', 'panel'].forEach(function (x) { show(x, x === name); }); }
+  function stop() { unsub.forEach(function (f) { try { f(); } catch (e) { } }); unsub = []; st = null; cmds = []; }
+
+  auth.onAuthStateChanged(function (user) {
+    stop(); me = null;
+    if (!user) { show('whoBox', false); view('login'); return; }
+    view('loading');
+    db.collection('users').doc(user.uid).get().then(function (snap) {
+      var u = snap.exists ? snap.data() : null;
+      show('whoBox', true); $('who').textContent = (u && u.name) || user.email || '';
+      if (!u || u.disabled === true || u.isOwner !== true) { view('denied'); return; }
+      me = user; view('panel'); listen(); render();
+    }).catch(function (e) { show('whoBox', true); $('who').textContent = ''; view('denied'); $('denied').querySelector('.sub').textContent = loi(e); });
+  });
+
+  function listen() {
+    unsub.push(db.collection('dieukhien').doc('trangthai').onSnapshot(function (s) { st = s.exists ? s.data() : {}; stErr = ''; render(); }, function (e) { stErr = loi(e); render(); }));
+    unsub.push(db.collection('dieukhien_lenh').orderBy('taoLuc', 'desc').limit(10).onSnapshot(function (q) { cmds = q.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; }); cmdErr = ''; render(); }, function (e) { cmdErr = loi(e); render(); }));
+  }
+
+  function song() {
+    if (!st || !st.capNhat || st.dangMo === false) return false;
+    var t = st.capNhat.toMillis ? st.capNhat.toMillis() : 0;
+    return Date.now() - t < SONG_MS;
+  }
+  function trangThaiLenh(c) { return (c.trangThai === 'cho' || c.trangThai === 'nhan') && Date.now() - (c.taoLuc || 0) > HAN_MS ? 'het-han' : c.trangThai; }
+  function dangCho() { return cmds.some(function (c) { var t = trangThaiLenh(c); return t === 'cho' || t === 'nhan'; }); }
+
+  function render() {
+    if (!me) return;
+    var on = song(), running = on && st.dangChay === true, waiting = dangCho();
+    $('dot').className = 'dot ' + (stErr ? 'off' : !st ? '' : !on ? 'off' : running ? 'run' : 'on');
+    $('stateText').textContent = stErr ? 'Chưa đọc được trạng thái' : !st ? 'Đang lấy trạng thái máy shop…' : !on ? 'Máy shop không phản hồi' : running ? 'Máy shop đang in' : 'Máy shop sẵn sàng';
+    var sub = '';
+    if (stErr) sub = stErr;
+    else if (st && !st.capNhat) sub = 'Chưa có tín hiệu từ DehoodControl. Kiểm tra máy shop đã bật và mở app.';
+    else if (st && !on) sub = (st.dangMo === false ? 'DehoodControl đã đóng lúc ' : 'Mất tín hiệu từ ') + gio(st.capNhat.toMillis()) + '. Cần bật máy và mở app thì mới in được.';
+    else if (st) sub = (st.may || 'Máy shop') + (st.ban ? ' • bản ' + st.ban : '') + ' • cập nhật ' + gio(st.capNhat.toMillis());
+    $('stateSub').textContent = sub;
+    show('lastBox', !!(st && st.ganNhat)); var last = $('last'); last.textContent = '';
+    String((st && st.ganNhat) || '').split(/\s+\|\s+/).forEach(function (part) { last.appendChild(el('div', '', part)); });
+    show('larkBox', !!(st && st.lark)); $('lark').textContent = (st && st.lark) || '';
+
+    var canPrint = on && !running && !waiting && !busySend;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cmd]'), function (b) {
+      var c = b.getAttribute('data-cmd');
+      b.disabled = c === 'ping' ? (waiting || busySend) : !canPrint;
+    });
+    if (!$('sendMsg').dataset.hold) {
+      $('sendMsg').className = 'msg';
+      $('sendMsg').textContent = !st ? '' : !on ? 'Máy shop chưa mở app nên chưa gửi lệnh in được.' : running ? 'Đang có lượt in chạy, xong mới gửi lệnh mới được.' : waiting ? 'Đang chờ máy shop nhận lệnh…' : '';
+    }
+
+    var lich = !!(st && st.lichBat);
+    $('schedText').textContent = !st || !st.capNhat ? 'Chưa có thông tin' : lich ? 'Đang bật' : 'Đang tắt';
+    var box = $('times'); box.textContent = '';
+    ((st && st.gio) || []).forEach(function (t) {
+      var chip = el('span', 'chip', t), only = st.chiSan && st.chiSan[t];
+      if (only) { chip.appendChild(document.createTextNode(' ')); chip.appendChild(el('small', '', only)); }
+      box.appendChild(chip);
+    });
+    var sb = $('schedBtn'); sb.textContent = lich ? 'Tắt lịch in tự động' : 'Bật lịch in tự động'; sb.setAttribute('data-next', lich ? 'lich-tat' : 'lich-bat');
+    sb.disabled = !(on && !running && !waiting && !busySend);
+
+    var today = $('today'); today.textContent = '';
+    var runs = ((st && st.homNay) || []).slice().reverse();
+    if (!runs.length) today.appendChild(el('li', 'empty', 'Chưa có lượt in nào hôm nay.'));
+    runs.forEach(function (r) { today.appendChild(el('li', '', r)); });
+
+    var list = $('cmds'); list.textContent = '';
+    if (cmdErr) list.appendChild(el('li', 'empty', cmdErr));
+    else if (!cmds.length) list.appendChild(el('li', 'empty', 'Chưa gửi lệnh nào.'));
+    cmds.forEach(function (c) {
+      var t = trangThaiLenh(c), li = el('li', '', gio(c.taoLuc || 0) + ' • ' + (NHAN[c.loai] || 'Lệnh lạ'));
+      li.appendChild(el('span', 'tag ' + t, TRANG_THAI[t] || t));
+      var note = t === 'het-han' && c.trangThai !== 'het-han' ? 'Máy shop không nhận lệnh trong 3 phút nên lệnh đã bỏ.' : c.ghiChu;
+      if (note) li.appendChild(el('span', 'note', note));
+      list.appendChild(li);
+    });
+  }
+  setInterval(render, 5000);
+
+  function note(text, kind) {
+    var m = $('sendMsg'); m.textContent = text; m.className = 'msg ' + (kind || ''); m.dataset.hold = '1';
+    clearTimeout(note.t); note.t = setTimeout(function () { delete m.dataset.hold; render(); }, 6000);
+  }
+  function send(loai) {
+    if (!me || busySend || !NHAN[loai]) return;
+    busySend = true; render();
+    db.collection('dieukhien_lenh').add({ loai: loai, uid: me.uid, trangThai: 'cho', taoLuc: Date.now() })
+      .then(function () { note('Đã gửi lệnh “' + NHAN[loai] + '”.', 'good'); })
+      .catch(function (e) { note(loi(e), 'bad'); })
+      .then(function () { busySend = false; render(); });
+  }
+  var pending = null;
+  function ask(loai) {
+    pending = loai; var shop = loai === 'in-tiktok' ? 'TikTok' : 'Shopee';
+    $('askTitle').textContent = 'In đơn ' + shop + ' ngay?';
+    $('askText').textContent = 'Máy shop sẽ quét các đơn ' + shop + ' đang chờ và in tem luôn, giống một lượt hẹn giờ.';
+    $('askYes').textContent = 'In ' + shop; show('veil', true); $('askYes').focus();
+  }
+  function closeAsk() { pending = null; show('veil', false); }
+  $('askNo').addEventListener('click', closeAsk);
+  $('veil').addEventListener('click', function (e) { if (e.target === $('veil')) closeAsk(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('veil').hidden) closeAsk(); });
+  $('askYes').addEventListener('click', function () { var l = pending; closeAsk(); if (l) send(l); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cmd]'), function (b) {
+    b.addEventListener('click', function () { var c = b.getAttribute('data-cmd'); if (c === 'ping') send(c); else ask(c); });
+  });
+  $('schedBtn').addEventListener('click', function () { send($('schedBtn').getAttribute('data-next')); });
+
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = emailFor($('user').value), pw = $('pass').value;
+    $('loginMsg').textContent = '';
+    $('loginMsg').className = 'msg bad';
+    if (!email || !pw) { $('loginMsg').textContent = 'Nhập email và mật khẩu.'; return; }
+    $('loginBtn').disabled = true; $('loginBtn').textContent = 'Đang đăng nhập…';
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function () { })
+      .then(function () { return auth.signInWithEmailAndPassword(email, pw); })
+      .then(function () { $('pass').value = ''; })
+      .catch(function (err) { $('loginMsg').textContent = loi(err); })
+      .then(function () { $('loginBtn').disabled = false; $('loginBtn').textContent = 'Đăng nhập'; });
+  });
+  $('resetBtn').addEventListener('click', function () {
+    var email = emailFor($('user').value), m = $('loginMsg');
+    if (!email) { m.className = 'msg bad'; m.textContent = 'Nhập email của tài khoản chủ shop trước rồi bấm lại.'; $('user').focus(); return; }
+    $('resetBtn').disabled = true;
+    auth.sendPasswordResetEmail(email)
+      .then(function () { m.className = 'msg good'; m.textContent = 'Nếu email này là tài khoản chủ shop, thư đặt mật khẩu đã được gửi. Mở thư (xem cả mục Spam), đặt mật khẩu rồi quay lại đăng nhập.'; })
+      .catch(function (e) { m.className = 'msg bad'; m.textContent = loi(e); })
+      .then(function () { setTimeout(function () { $('resetBtn').disabled = false; }, 30000); });
+  });
+  $('outBtn').addEventListener('click', function () { auth.signOut(); });
+})();
+</script>
+</body>
+</html>
