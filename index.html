@@ -345,7 +345,7 @@ body.khoaCuon{overflow:hidden}
       </div>
       <div id="jtDs" hidden>
         <form id="jtDsForm"><label for="jtTu">Tìm đơn J&amp;T trong 30 ngày</label>
-          <div class="row"><input id="jtTu" type="search" maxlength="60" autocomplete="off" placeholder="Tên, SĐT, sản phẩm, mã vận đơn"><button class="btn small" id="jtDsNut" type="submit" disabled>Tìm kiếm</button></div>
+          <div class="row"><input id="jtTu" type="search" maxlength="60" autocomplete="off" placeholder="Tên, SĐT, địa chỉ, sản phẩm, mã"><button class="btn small" id="jtDsNut" type="submit" disabled>Tìm kiếm</button></div>
           <button class="btn alt small" id="jtDsMoi" type="button" disabled style="margin-top:10px">Tải lại danh sách từ J&amp;T rồi tìm</button>
           <p style="margin:10px 0 0;color:var(--mute);font-size:13.5px">Gõ một phần cũng được, ví dụ "bùi". Để trống rồi bấm Tìm kiếm để xem tất cả đơn. Tìm trong danh sách máy shop đã tải sẵn; đơn mới tạo ngoài app thì bấm Tải lại.</p></form>
       </div>
@@ -666,7 +666,7 @@ body.khoaCuon{overflow:hidden}
   }
   function jtTheDs(d) {
     var c = el('div', 'jtc'), h = el('div', 'jtm'); h.appendChild(el('b', '', d.ma)); h.appendChild(el('span', '', tien(d.cod))); c.appendChild(h);
-    c.appendChild(el('p', 's', (d.ten || '(không tên)') + (d.sdt ? ' · ' + d.sdt : ''))); c.appendChild(el('p', 's', d.sanpham || '')); c.appendChild(el('p', '', (d.trangThai || '') + (d.luc ? ' · tạo ' + d.luc : '')));
+    c.appendChild(el('p', 's', (d.ten || '(không tên)') + (d.sdt ? ' · ' + d.sdt : ''))); if (d.diachi) c.appendChild(el('p', '', d.diachi)); c.appendChild(el('p', 's', d.sanpham || '')); c.appendChild(el('p', '', (d.trangThai || '') + (d.luc ? ' · tạo ' + d.luc : '')));
     return c;
   }
   function jtHoiHuy(d) {
