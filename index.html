@@ -193,7 +193,7 @@ body.khoaCuon{overflow:hidden}
 .jtc p.s{color:var(--ink)}
 .jtc .mini{margin:8px 0 0}
 .tag.chua-in,.tag.dang-tao{color:var(--warn)} .tag.thieu{color:var(--bad);background:var(--bad-soft)}
-#jtCodDs .jtc,#jtHuyDs .jtc{display:block}
+#jtCodDs .jtc,#jtHuyDs .jtc,#jtDsDs .jtc{display:block}
 .jtm{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .jtm span{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .toin img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff;margin:0 0 12px}
@@ -328,7 +328,7 @@ body.khoaCuon{overflow:hidden}
    <div id="tab-jt" hidden>
     <div class="card">
       <h2>J&amp;T Express</h2>
-      <div class="seg" role="group" aria-label="Việc J&amp;T"><button type="button" data-jt="cod" aria-pressed="true">Giảm COD</button><button type="button" data-jt="don" aria-pressed="false">Tạo đơn</button><button type="button" data-jt="huy" aria-pressed="false">Hủy đơn</button></div>
+      <div class="seg" role="group" aria-label="Việc J&amp;T"><button type="button" data-jt="cod" aria-pressed="true">Giảm COD</button><button type="button" data-jt="don" aria-pressed="false">Tạo đơn</button><button type="button" data-jt="huy" aria-pressed="false">Hủy đơn</button><button type="button" data-jt="ds" aria-pressed="false">Đơn hàng</button></div>
       <div id="jtCod">
         <form id="jtTimForm"><label for="jtDuoi">5 số cuối mã vận đơn</label>
           <input id="jtDuoi" type="text" inputmode="numeric" maxlength="12" autocomplete="off">
@@ -343,10 +343,16 @@ body.khoaCuon{overflow:hidden}
           <div class="row"><input id="jtHuyDuoi" type="text" inputmode="numeric" maxlength="12" autocomplete="off"><button class="btn small" id="jtHuyNut" type="submit" disabled>Hủy đơn</button></div>
           <p style="margin:10px 0 0;color:var(--mute);font-size:13.5px">Hiện đơn để bạn kiểm tra rồi mới hủy. Chỉ hủy được đơn đang Đợi lấy hàng.</p></form>
       </div>
+      <div id="jtDs" hidden>
+        <form id="jtDsForm"><label for="jtTu">Tìm đơn J&amp;T trong 30 ngày</label>
+          <div class="row"><input id="jtTu" type="search" maxlength="60" autocomplete="off" placeholder="Tên, SĐT, sản phẩm, mã vận đơn"><button class="btn small" id="jtDsNut" type="submit" disabled>Tìm kiếm</button></div>
+          <p style="margin:10px 0 0;color:var(--mute);font-size:13.5px">Gõ một phần cũng được, ví dụ "bùi". Để trống rồi bấm Tìm kiếm để xem tất cả đơn.</p></form>
+      </div>
       <div class="msg" id="jtMsg" role="status"></div>
     </div>
     <div class="card" id="jtCodCard" hidden><h2 id="jtCodTen">Kết quả tìm</h2><div id="jtCodDs"></div></div>
     <div class="card" id="jtHuyCard" hidden><h2 id="jtHuyTen">Kết quả</h2><div id="jtHuyDs"></div></div>
+    <div class="card" id="jtDsCard" hidden><h2 id="jtDsTen">Đơn hàng</h2><div class="sub" id="jtDsTin" style="margin:-6px 0 8px"></div><div id="jtDsDs"></div></div>
     <div class="card" id="jtDonCard" hidden><h2 id="jtDonTen">Đơn chờ tạo</h2><div id="jtDonDs"></div></div>
     <div class="jts" id="jtTaoBox" hidden><button class="btn" id="jtTao" type="button" disabled>Tạo đơn</button><button class="btn alt" id="jtDung" type="button" hidden>Dừng sau đơn này</button></div>
    </div>
@@ -391,7 +397,7 @@ body.khoaCuon{overflow:hidden}
   // Cau hinh web cua project Firebase rieng dehood-control (khoa cong khai cua web, khong phai khoa may chu).
   var firebaseConfig = { apiKey: "AIzaSyBRv72fDIa8k9rbtTkzSeLsdOIJ3tQD90M", authDomain: "dehood-control.firebaseapp.com", projectId: "dehood-control", storageBucket: "dehood-control.firebasestorage.app", messagingSenderId: "546104644648", appId: "1:546104644648:web:a242b5a44b8033c1be111d" };
   var HAN_MS = 180000, SONG_MS = 150000;
-  var NHAN = { 'ping': 'Kiểm tra kết nối', 'in-to': 'In tờ A4', 'in-tiktok': 'In TikTok', 'in-shopee': 'In Shopee', 'lich-bat': 'Bật lịch in', 'lich-tat': 'Tắt lịch in', 'lich-luu': 'Lưu lịch in', 'chiphi-luu': 'Lưu chi phí tháng', 'giavon-luu': 'Lưu giá vốn', 'cong-luu': 'Sửa / nhập bù giờ công', 'cong-xoa': 'Xóa lượt chấm công', 'nv-luu': 'Lưu mức lương', 'nv-khoa': 'Khóa / mở khóa nhân viên', 'jt-tim': 'J&T: giảm COD', 'jt-cod': 'J&T: đổi COD', 'jt-huy': 'J&T: hủy đơn', 'jt-sheet': 'J&T: tải Sheet', 'jt-tao': 'J&T: tạo đơn', 'jt-in': 'J&T: in tem', 'jt-dung': 'J&T: dừng tạo đơn' };
+  var NHAN = { 'ping': 'Kiểm tra kết nối', 'in-to': 'In tờ A4', 'in-tiktok': 'In TikTok', 'in-shopee': 'In Shopee', 'lich-bat': 'Bật lịch in', 'lich-tat': 'Tắt lịch in', 'lich-luu': 'Lưu lịch in', 'chiphi-luu': 'Lưu chi phí tháng', 'giavon-luu': 'Lưu giá vốn', 'cong-luu': 'Sửa / nhập bù giờ công', 'cong-xoa': 'Xóa lượt chấm công', 'nv-luu': 'Lưu mức lương', 'nv-khoa': 'Khóa / mở khóa nhân viên', 'jt-tim': 'J&T: giảm COD', 'jt-cod': 'J&T: đổi COD', 'jt-huy': 'J&T: hủy đơn', 'jt-don': 'J&T: tìm đơn', 'jt-sheet': 'J&T: tải Sheet', 'jt-tao': 'J&T: tạo đơn', 'jt-in': 'J&T: in tem', 'jt-dung': 'J&T: dừng tạo đơn' };
   var TRANG_THAI = { 'cho': 'Đang gửi', 'nhan': 'Máy đã nhận', 'dang-chay': 'Đang chạy', 'xong': 'Xong', 'loi': 'Lỗi', 'tu-choi': 'Không chạy', 'het-han': 'Hết hạn' };
   var $ = function (id) { return document.getElementById(id); };
   var show = function (id, on) { $(id).hidden = !on; };
@@ -602,7 +608,7 @@ body.khoaCuon{overflow:hidden}
   Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-tab')); }); });
 
   // ---------------------------------------------------------------- J&T Express: giam COD, tao don tu Google Sheet (may shop lam, web gui lenh)
-  var JT_LENH = ['jt-tim', 'jt-cod', 'jt-huy', 'jt-sheet', 'jt-tao', 'jt-in', 'jt-dung'], JT_TT = { 'cho': 'Chờ tạo', 'thieu': 'Thiếu dữ liệu', 'dang-tao': 'Đang tạo', 'xong': 'Đã tạo, đã in', 'chua-in': 'Đã tạo, chưa in tem', 'loi': 'Lỗi' };
+  var JT_LENH = ['jt-tim', 'jt-cod', 'jt-huy', 'jt-don', 'jt-sheet', 'jt-tao', 'jt-in', 'jt-dung'], JT_TT = { 'cho': 'Chờ tạo', 'thieu': 'Thiếu dữ liệu', 'dang-tao': 'Đang tạo', 'xong': 'Đã tạo, đã in', 'chua-in': 'Đã tạo, chưa in tem', 'loi': 'Lỗi' };
   function listenJt() {
     if (jtOn || !me) return; jtOn = true;
     unsub.push(db.collection('jt').doc('trangthai').onSnapshot(function (s) { jt = s.exists ? s.data() : {}; jtErr = ''; render(); }, function (e) { jtErr = loi(e); render(); }));
@@ -657,6 +663,11 @@ body.khoaCuon{overflow:hidden}
       b.addEventListener('click', function () { send('jt-cod', { ma: d.ma, cu: d.cod, moi: jtSo }); }); c.appendChild(b); }
     return c;
   }
+  function jtTheDs(d) {
+    var c = el('div', 'jtc'), h = el('div', 'jtm'); h.appendChild(el('b', '', d.ma)); h.appendChild(el('span', '', tien(d.cod))); c.appendChild(h);
+    c.appendChild(el('p', 's', (d.ten || '(không tên)') + (d.sdt ? ' · ' + d.sdt : ''))); c.appendChild(el('p', 's', d.sanpham || '')); c.appendChild(el('p', '', (d.trangThai || '') + (d.luc ? ' · tạo ' + d.luc : '')));
+    return c;
+  }
   function jtHoiHuy(d) {
     hoi('Hủy đơn ' + d.ma + '?', d.ten + ', ' + d.sanpham + ', COD ' + tien(d.cod) + ', tạo lúc ' + d.luc + '. Hủy rồi thì không lấy lại được đơn này.', 'Hủy đơn này', function () { send('jt-huy', { ma: d.ma }); });
   }
@@ -679,14 +690,21 @@ body.khoaCuon{overflow:hidden}
   }
   function renderJt(on, waiting) {
     if ($('tab-jt').hidden) return;
-    var x = jt || {}, ban = x.dangChay === true, lam = on && !ban && !waiting && !busySend, cod = x.cod || [], don = x.don || [], huy = x.huy || [];
+    var x = jt || {}, ban = x.dangChay === true, lam = on && !ban && !waiting && !busySend, cod = x.cod || [], don = x.don || [], huy = x.huy || [], tim = x.tim || [];
     if (x.donLuc !== jtDonLuc) { jtDonLuc = x.donLuc; jtBo = {}; }
-    var sig = JSON.stringify([jtViec, cod, don, jtSo, huy]);
+    var sig = JSON.stringify([jtViec, cod, don, jtSo, huy, tim, x.timLan]);
     if (sig !== jtSig) { jtSig = sig;
       var a = $('jtCodDs'); a.textContent = ''; cod.forEach(function (d) { a.appendChild(jtTheCod(d)); });
       var z = $('jtHuyDs'); z.textContent = ''; huy.forEach(function (d) { z.appendChild(jtTheHuy(d)); });
       var b = $('jtDonDs'); b.textContent = ''; don.forEach(function (d) { b.appendChild(jtTheDon(d)); });
+      var t = $('jtDsDs'); t.textContent = ''; tim.forEach(function (d) { t.appendChild(jtTheDs(d)); });
     }
+    // Don hang: chi hien ket qua sau khi bam Tim kiem (timLuc co gia tri), khong tu bat hop nao
+    var coTim = !!x.timLuc, tong = Number(x.timTong) || 0;
+    show('jtDs', jtViec === 'ds'); show('jtDsCard', jtViec === 'ds' && coTim);
+    $('jtDsTen').textContent = 'Kết quả' + (x.timLuc ? ' lúc ' + x.timLuc : '');
+    $('jtDsTin').textContent = !coTim ? '' : !tong ? (x.timTu ? 'Không có đơn nào khớp “' + x.timTu + '” trong ' + (x.timTatCa || 0) + ' đơn.' : 'Chưa có đơn nào trong 30 ngày.') : (x.timTu ? 'Khớp ' + tong + ' / ' + (x.timTatCa || 0) + ' đơn với “' + x.timTu + '”' : 'Tất cả ' + tong + ' đơn') + (tim.length < tong ? ', hiện ' + tim.length + ' đơn mới nhất. Gõ thêm chữ để thu hẹp.' : '.');
+    $('jtDsNut').disabled = !lam;
     show('jtHuy', jtViec === 'huy'); show('jtHuyCard', jtViec === 'huy' && huy.length > 0); $('jtHuyTen').textContent = (huy.length > 1 ? 'Chọn đơn cần hủy' : 'Kết quả') + (x.huyLuc ? ' lúc ' + x.huyLuc : '');
     show('jtCod', jtViec === 'cod'); show('jtDon', jtViec === 'don'); show('jtCodCard', jtViec === 'cod' && cod.length > 0); show('jtDonCard', jtViec === 'don' && don.length > 0);
     $('jtCodTen').textContent = (cod.length > 1 ? 'Chọn đơn cần hạ COD' : 'Kết quả') + (x.codLuc ? ' lúc ' + x.codLuc : ''); $('jtDonTen').textContent = 'Đơn trên Sheet' + (x.donLuc ? ' lúc ' + x.donLuc : '');
@@ -703,6 +721,7 @@ body.khoaCuon{overflow:hidden}
   $('jtTimForm').addEventListener('submit', function (e) { e.preventDefault(); var s = $('jtDuoi').value.replace(/\D/g, ''); if ($('jtTim').disabled) return; if (s.length < 5) { $('jtDuoi').focus(); return; } var n = soNhap($('jtMoi').value); if (n == null || n > 20000000) { $('jtMoi').focus(); return; } jtSo = n; $('jtMoi').value = '1'; $('jtDuoi').blur(); $('jtMoi').blur(); send('jt-tim', { duoi: s, moi: n }); });
   // Hoi xac nhan khi ket qua tim cua lan bam nay ve toi: dung 1 don thi hien hop ngay, tu 2 don thi chon trong danh sach.
   $('jtHuyForm').addEventListener('submit', function (e) { e.preventDefault(); var s = $('jtHuyDuoi').value.replace(/\D/g, ''); if ($('jtHuyNut').disabled) return; if (s.length < 5) { $('jtHuyDuoi').focus(); return; } $('jtHuyDuoi').blur(); jtHuyCho = { lan: (jt && jt.huyLan) || 0, duoi: s, luc: Date.now() }; send('jt-huy', { duoi: s }); });
+  $('jtDsForm').addEventListener('submit', function (e) { e.preventDefault(); if ($('jtDsNut').disabled) return; var q = $('jtTu').value.replace(/\s+/g, ' ').trim().slice(0, 60); $('jtTu').blur(); send('jt-don', { q: q }); });
   $('jtTai').addEventListener('click', function () { send('jt-sheet', {}); });
   $('jtDung').addEventListener('click', function () { send('jt-dung', {}); });
   $('jtTao').addEventListener('click', function () { var ds = jtChon(); if (!ds.length) return;
