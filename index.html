@@ -322,7 +322,9 @@ body.khoaCuon{overflow:hidden}
       <div class="seg" role="group" aria-label="Việc J&amp;T"><button type="button" data-jt="cod" aria-pressed="true">Giảm COD</button><button type="button" data-jt="don" aria-pressed="false">Tạo đơn</button></div>
       <div id="jtCod">
         <form id="jtTimForm"><label for="jtDuoi">5 số cuối mã vận đơn</label>
-          <div class="row"><input id="jtDuoi" type="text" inputmode="numeric" maxlength="12" autocomplete="off"><button class="btn small" id="jtTim" type="submit" disabled>Tìm đơn</button></div></form>
+          <input id="jtDuoi" type="text" inputmode="numeric" maxlength="12" autocomplete="off">
+          <label for="jtMoi">Hạ COD về (đ)</label><div class="row"><input id="jtMoi" type="text" inputmode="numeric" maxlength="11" autocomplete="off" value="1"><button class="btn small" id="jtTim" type="submit" disabled>Hạ COD</button></div>
+          <p style="margin:10px 0 0;color:var(--mute);font-size:13.5px">Trùng từ 2 đơn thì hiện ra để chọn.</p></form>
       </div>
       <div id="jtDon" hidden>
         <button class="btn alt small" id="jtTai" type="button" disabled>Tải từ Sheet</button>
@@ -364,7 +366,7 @@ body.khoaCuon{overflow:hidden}
   // Cau hinh web cua project Firebase rieng dehood-control (khoa cong khai cua web, khong phai khoa may chu).
   var firebaseConfig = { apiKey: "AIzaSyBRv72fDIa8k9rbtTkzSeLsdOIJ3tQD90M", authDomain: "dehood-control.firebaseapp.com", projectId: "dehood-control", storageBucket: "dehood-control.firebasestorage.app", messagingSenderId: "546104644648", appId: "1:546104644648:web:a242b5a44b8033c1be111d" };
   var HAN_MS = 180000, SONG_MS = 150000;
-  var NHAN = { 'ping': 'Kiểm tra kết nối', 'in-tiktok': 'In TikTok', 'in-shopee': 'In Shopee', 'lich-bat': 'Bật lịch in', 'lich-tat': 'Tắt lịch in', 'lich-luu': 'Lưu lịch in', 'chiphi-luu': 'Lưu chi phí tháng', 'giavon-luu': 'Lưu giá vốn', 'cong-luu': 'Sửa / nhập bù giờ công', 'cong-xoa': 'Xóa lượt chấm công', 'nv-luu': 'Lưu mức lương', 'nv-khoa': 'Khóa / mở khóa nhân viên', 'jt-tim': 'J&T: tìm đơn', 'jt-cod': 'J&T: đổi COD', 'jt-sheet': 'J&T: tải Sheet', 'jt-tao': 'J&T: tạo đơn', 'jt-in': 'J&T: in tem', 'jt-dung': 'J&T: dừng tạo đơn' };
+  var NHAN = { 'ping': 'Kiểm tra kết nối', 'in-tiktok': 'In TikTok', 'in-shopee': 'In Shopee', 'lich-bat': 'Bật lịch in', 'lich-tat': 'Tắt lịch in', 'lich-luu': 'Lưu lịch in', 'chiphi-luu': 'Lưu chi phí tháng', 'giavon-luu': 'Lưu giá vốn', 'cong-luu': 'Sửa / nhập bù giờ công', 'cong-xoa': 'Xóa lượt chấm công', 'nv-luu': 'Lưu mức lương', 'nv-khoa': 'Khóa / mở khóa nhân viên', 'jt-tim': 'J&T: giảm COD', 'jt-cod': 'J&T: đổi COD', 'jt-sheet': 'J&T: tải Sheet', 'jt-tao': 'J&T: tạo đơn', 'jt-in': 'J&T: in tem', 'jt-dung': 'J&T: dừng tạo đơn' };
   var TRANG_THAI = { 'cho': 'Đang gửi', 'nhan': 'Máy đã nhận', 'dang-chay': 'Đang chạy', 'xong': 'Xong', 'loi': 'Lỗi', 'tu-choi': 'Không chạy', 'het-han': 'Hết hạn' };
   var $ = function (id) { return document.getElementById(id); };
   var show = function (id, on) { $(id).hidden = !on; };
@@ -391,11 +393,11 @@ body.khoaCuon{overflow:hidden}
   var nsOn = false, nsStaff = null, nsDoc = null, nsId = '', nsDocOff = null, nsSig = '', nsErr = '', nsForm = null, nsTick = 0, nsMo = null, nsNgay = '',  nsCan = false;
   var bcOn = false, bcIndex = null, bcDoc = null, bcId = '', bcDocOff = null, bcSig = '', bcErr = '', opexDraft = null, costEdits = {}, bcTick = 0, bcFilter = '';
   var bcLoai = 'll', tdDocs = {}, tdOff = {}, tdErr = {}, tdSig = '', tdTick = 0, tdOpen = {}, tdAuto = {}, tdNgay = {}, tdPhan = {}, tdLan = 0, tdChon = {}, tdHet = {}, tdF = { nhom: '', q: '', sao: 0, chu: false };
-  var jtOn = false, jt = null, jtErr = '', jtViec = 'cod', jtSig = '', jtBo = {}, jtDonLuc = '', jtMoi = {};
+  var jtOn = false, jt = null, jtErr = '', jtViec = 'cod', jtSig = '', jtBo = {}, jtDonLuc = '';
   var draft = null, edSig = '', runs = null, runsOn = false, runsErr = '', runsSig = '', openRuns = {};
 
   function view(name) { ['loading', 'login', 'denied', 'panel'].forEach(function (x) { show(x, x === name); }); }
-  function stop() { unsub.forEach(function (f) { try { f(); } catch (e) { } }); unsub = []; st = null; cmds = []; draft = null; runs = null; runsOn = false; bcOn = false; bcIndex = null; bcDoc = null; bcId = ''; bcDocOff = null; bcSig = ''; opexDraft = null; costEdits = {}; nsOn = false; nsStaff = null; nsDoc = null; nsId = ''; nsDocOff = null; nsSig = ''; nsForm = null; dongNv(true); tdDocs = {}; tdOff = {}; tdErr = {}; tdSig = ''; tdOpen = {}; tdAuto = {}; tdNgay = {}; tdPhan = {}; tdChon = {}; tdHet = {}; jtOn = false; jt = null; jtErr = ''; jtSig = ''; jtBo = {}; jtDonLuc = ''; jtMoi = {}; }
+  function stop() { unsub.forEach(function (f) { try { f(); } catch (e) { } }); unsub = []; st = null; cmds = []; draft = null; runs = null; runsOn = false; bcOn = false; bcIndex = null; bcDoc = null; bcId = ''; bcDocOff = null; bcSig = ''; opexDraft = null; costEdits = {}; nsOn = false; nsStaff = null; nsDoc = null; nsId = ''; nsDocOff = null; nsSig = ''; nsForm = null; dongNv(true); tdDocs = {}; tdOff = {}; tdErr = {}; tdSig = ''; tdOpen = {}; tdAuto = {}; tdNgay = {}; tdPhan = {}; tdChon = {}; tdHet = {}; jtOn = false; jt = null; jtErr = ''; jtSig = ''; jtBo = {}; jtDonLuc = ''; }
 
   auth.onAuthStateChanged(function (user) {
     stop(); me = null;
@@ -578,16 +580,15 @@ body.khoaCuon{overflow:hidden}
     unsub.push(db.collection('jt').doc('trangthai').onSnapshot(function (s) { jt = s.exists ? s.data() : {}; jtErr = ''; render(); }, function (e) { jtErr = loi(e); render(); }));
   }
   function jtChon() { return ((jt && jt.don) || []).filter(function (d) { return d.tt === 'cho' && !jtBo[d.dau]; }); }
+  function cod2() { return ((jt && jt.cod) || []).length > 1; }
+  var jtSo = 1; // so COD cua lan bam gan nhat; o nhap tu ve 1 sau moi lan bam
   function jtTheCod(d) {
     var c = el('div', 'jtc'), h = el('div', 'jtm'); h.appendChild(el('b', '', d.ma)); h.appendChild(el('span', '', tien(d.cod))); c.appendChild(h);
     c.appendChild(el('p', 's', (d.ten || '') + ' • ' + (d.sanpham || ''))); c.appendChild(el('p', '', (d.trangThai || '') + ' • tạo ' + (d.luc || '')));
     if (d.daDoi) { c.appendChild(el('span', 'tag xong', 'Đã đổi COD')); return c; }
-    var f = el('form', 'row'), i = o('input', { type: 'text', inputmode: 'numeric', maxlength: '11', 'aria-label': 'COD mới của đơn ' + d.ma }), b = el('button', 'btn small', 'Đổi COD'); f.style.marginTop = '10px';
-    i.value = jtMoi[d.ma] == null ? '1' : jtMoi[d.ma]; i.addEventListener('input', function () { jtMoi[d.ma] = i.value; }); b.type = 'submit'; b.setAttribute('data-jt-lam', '1');
-    f.appendChild(i); f.appendChild(b); c.appendChild(f);
-    f.addEventListener('submit', function (e) { e.preventDefault(); if (b.disabled) return; var n = soNhap(i.value);
-      if (n == null || n > 20000000) { i.focus(); return; }
-      hoi('Đổi COD ' + d.ma + '?', (d.ten || '') + ', ' + (d.sanpham || '') + '. COD ' + tien(d.cod) + ' → ' + tien(n) + '.' + (d.daLay ? ' Đơn này đã lấy hàng: chỉ đổi được MỘT LẦN, không sửa lại được.' : ''), 'Đổi COD', function () { send('jt-cod', { ma: d.ma, cu: d.cod, moi: n }); }); });
+    // co tu 2 don trung duoi: bam la ha dung don do
+    if (cod2()) { var b = el('button', 'btn small', 'Hạ đơn này về ' + tien(jtSo)); b.type = 'button'; b.style.marginTop = '10px'; b.setAttribute('data-jt-lam', '1');
+      b.addEventListener('click', function () { send('jt-cod', { ma: d.ma, cu: d.cod, moi: jtSo }); }); c.appendChild(b); }
     return c;
   }
   function jtTheDon(d) {
@@ -605,13 +606,13 @@ body.khoaCuon{overflow:hidden}
     if ($('tab-jt').hidden) return;
     var x = jt || {}, ban = x.dangChay === true, lam = on && !ban && !waiting && !busySend, cod = x.cod || [], don = x.don || [];
     if (x.donLuc !== jtDonLuc) { jtDonLuc = x.donLuc; jtBo = {}; }
-    var sig = JSON.stringify([jtViec, cod, don]);
+    var sig = JSON.stringify([jtViec, cod, don, jtSo]);
     if (sig !== jtSig) { jtSig = sig;
       var a = $('jtCodDs'); a.textContent = ''; cod.forEach(function (d) { a.appendChild(jtTheCod(d)); });
       var b = $('jtDonDs'); b.textContent = ''; don.forEach(function (d) { b.appendChild(jtTheDon(d)); });
     }
     show('jtCod', jtViec === 'cod'); show('jtDon', jtViec === 'don'); show('jtCodCard', jtViec === 'cod' && cod.length > 0); show('jtDonCard', jtViec === 'don' && don.length > 0);
-    $('jtCodTen').textContent = 'Kết quả tìm' + (x.codLuc ? ' lúc ' + x.codLuc : ''); $('jtDonTen').textContent = 'Đơn trên Sheet' + (x.donLuc ? ' lúc ' + x.donLuc : '');
+    $('jtCodTen').textContent = (cod.length > 1 ? 'Chọn đơn cần hạ COD' : 'Kết quả') + (x.codLuc ? ' lúc ' + x.codLuc : ''); $('jtDonTen').textContent = 'Đơn trên Sheet' + (x.donLuc ? ' lúc ' + x.donLuc : '');
     var n = jtChon().length, dangTao = x.dangTao === true; show('jtTaoBox', jtViec === 'don' && (dangTao || n > 0)); show('jtTao', !dangTao); show('jtDung', dangTao);
     $('jtTao').textContent = 'Tạo ' + n + ' đơn và in tem'; $('jtTao').disabled = !(lam && n > 0 && n <= 50); $('jtDung').disabled = !on || waiting || busySend;
     $('jtTim').disabled = $('jtTai').disabled = !lam; Array.prototype.forEach.call(document.querySelectorAll('#tab-jt [data-jt-lam]'), function (b) { b.disabled = !lam; });
@@ -620,7 +621,7 @@ body.khoaCuon{overflow:hidden}
     m.textContent = jtErr || (!st ? 'Đang lấy trạng thái máy shop…' : !on ? 'Máy shop chưa mở app nên chưa làm được.' : waiting || busySend ? 'Đang gửi lệnh tới máy shop…' : tuChoi ? (moi.ghiChu || 'Máy shop không nhận lệnh trong 3 phút.') : x.tin || (ban ? 'Máy shop đang ' + x.viec + '…' : ''));
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-jt]'), function (b) { b.addEventListener('click', function () { jtViec = b.getAttribute('data-jt'); Array.prototype.forEach.call(document.querySelectorAll('[data-jt]'), function (y) { y.setAttribute('aria-pressed', y === b ? 'true' : 'false'); }); render(); }); });
-  $('jtTimForm').addEventListener('submit', function (e) { e.preventDefault(); var s = $('jtDuoi').value.replace(/\D/g, ''); if ($('jtTim').disabled) return; if (s.length < 5) { $('jtDuoi').focus(); return; } $('jtDuoi').blur(); jtMoi = {}; send('jt-tim', { duoi: s }); });
+  $('jtTimForm').addEventListener('submit', function (e) { e.preventDefault(); var s = $('jtDuoi').value.replace(/\D/g, ''); if ($('jtTim').disabled) return; if (s.length < 5) { $('jtDuoi').focus(); return; } var n = soNhap($('jtMoi').value); if (n == null || n > 20000000) { $('jtMoi').focus(); return; } jtSo = n; $('jtMoi').value = '1'; $('jtDuoi').blur(); $('jtMoi').blur(); send('jt-tim', { duoi: s, moi: n }); });
   $('jtTai').addEventListener('click', function () { send('jt-sheet', {}); });
   $('jtDung').addEventListener('click', function () { send('jt-dung', {}); });
   $('jtTao').addEventListener('click', function () { var ds = jtChon(); if (!ds.length) return;
