@@ -346,7 +346,8 @@ body.khoaCuon{overflow:hidden}
       <div id="jtDs" hidden>
         <form id="jtDsForm"><label for="jtTu">Tìm đơn J&amp;T trong 30 ngày</label>
           <div class="row"><input id="jtTu" type="search" maxlength="60" autocomplete="off" placeholder="Tên, SĐT, sản phẩm, mã vận đơn"><button class="btn small" id="jtDsNut" type="submit" disabled>Tìm kiếm</button></div>
-          <p style="margin:10px 0 0;color:var(--mute);font-size:13.5px">Gõ một phần cũng được, ví dụ "bùi". Để trống rồi bấm Tìm kiếm để xem tất cả đơn.</p></form>
+          <button class="btn alt small" id="jtDsMoi" type="button" disabled style="margin-top:10px">Tải lại danh sách từ J&amp;T rồi tìm</button>
+          <p style="margin:10px 0 0;color:var(--mute);font-size:13.5px">Gõ một phần cũng được, ví dụ "bùi". Để trống rồi bấm Tìm kiếm để xem tất cả đơn. Tìm trong danh sách máy shop đã tải sẵn; đơn mới tạo ngoài app thì bấm Tải lại.</p></form>
       </div>
       <div class="msg" id="jtMsg" role="status"></div>
     </div>
@@ -704,7 +705,8 @@ body.khoaCuon{overflow:hidden}
     show('jtDs', jtViec === 'ds'); show('jtDsCard', jtViec === 'ds' && coTim);
     $('jtDsTen').textContent = 'Kết quả' + (x.timLuc ? ' lúc ' + x.timLuc : '');
     $('jtDsTin').textContent = !coTim ? '' : !tong ? (x.timTu ? 'Không có đơn nào khớp “' + x.timTu + '” trong ' + (x.timTatCa || 0) + ' đơn.' : 'Chưa có đơn nào trong 30 ngày.') : (x.timTu ? 'Khớp ' + tong + ' / ' + (x.timTatCa || 0) + ' đơn với “' + x.timTu + '”' : 'Tất cả ' + tong + ' đơn') + (tim.length < tong ? ', hiện ' + tim.length + ' đơn mới nhất. Gõ thêm chữ để thu hẹp.' : '.');
-    $('jtDsNut').disabled = !lam;
+    if (coTim && x.timDuLieu) $('jtDsTin').textContent += ' Danh sách tải lúc ' + x.timDuLieu + '.';
+    $('jtDsNut').disabled = $('jtDsMoi').disabled = !lam;
     show('jtHuy', jtViec === 'huy'); show('jtHuyCard', jtViec === 'huy' && huy.length > 0); $('jtHuyTen').textContent = (huy.length > 1 ? 'Chọn đơn cần hủy' : 'Kết quả') + (x.huyLuc ? ' lúc ' + x.huyLuc : '');
     show('jtCod', jtViec === 'cod'); show('jtDon', jtViec === 'don'); show('jtCodCard', jtViec === 'cod' && cod.length > 0); show('jtDonCard', jtViec === 'don' && don.length > 0);
     $('jtCodTen').textContent = (cod.length > 1 ? 'Chọn đơn cần hạ COD' : 'Kết quả') + (x.codLuc ? ' lúc ' + x.codLuc : ''); $('jtDonTen').textContent = 'Đơn trên Sheet' + (x.donLuc ? ' lúc ' + x.donLuc : '');
@@ -721,7 +723,9 @@ body.khoaCuon{overflow:hidden}
   $('jtTimForm').addEventListener('submit', function (e) { e.preventDefault(); var s = $('jtDuoi').value.replace(/\D/g, ''); if ($('jtTim').disabled) return; if (s.length < 5) { $('jtDuoi').focus(); return; } var n = soNhap($('jtMoi').value); if (n == null || n > 20000000) { $('jtMoi').focus(); return; } jtSo = n; $('jtMoi').value = '1'; $('jtDuoi').blur(); $('jtMoi').blur(); send('jt-tim', { duoi: s, moi: n }); });
   // Hoi xac nhan khi ket qua tim cua lan bam nay ve toi: dung 1 don thi hien hop ngay, tu 2 don thi chon trong danh sach.
   $('jtHuyForm').addEventListener('submit', function (e) { e.preventDefault(); var s = $('jtHuyDuoi').value.replace(/\D/g, ''); if ($('jtHuyNut').disabled) return; if (s.length < 5) { $('jtHuyDuoi').focus(); return; } $('jtHuyDuoi').blur(); jtHuyCho = { lan: (jt && jt.huyLan) || 0, duoi: s, luc: Date.now() }; send('jt-huy', { duoi: s }); });
-  $('jtDsForm').addEventListener('submit', function (e) { e.preventDefault(); if ($('jtDsNut').disabled) return; var q = $('jtTu').value.replace(/\s+/g, ' ').trim().slice(0, 60); $('jtTu').blur(); send('jt-don', { q: q }); });
+  function jtTimDon(moi) { if ($('jtDsNut').disabled) return; var q = $('jtTu').value.replace(/\s+/g, ' ').trim().slice(0, 60); $('jtTu').blur(); send('jt-don', moi ? { q: q, moi: true } : { q: q }); }
+  $('jtDsForm').addEventListener('submit', function (e) { e.preventDefault(); jtTimDon(false); });
+  $('jtDsMoi').addEventListener('click', function () { jtTimDon(true); });
   $('jtTai').addEventListener('click', function () { send('jt-sheet', {}); });
   $('jtDung').addEventListener('click', function () { send('jt-dung', {}); });
   $('jtTao').addEventListener('click', function () { var ds = jtChon(); if (!ds.length) return;
