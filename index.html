@@ -26,12 +26,17 @@ main{position:relative;max-width:520px;margin:0 auto;padding:0 14px calc(124px +
 main::before{content:"";position:absolute;z-index:-1;top:0;left:50%;width:100vw;height:calc(var(--w)*.4557);transform:translateX(-50%);background:url(dau-trang.webp) center top/var(--w) auto no-repeat;pointer-events:none;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
 html{overflow-x:clip}
 @media (min-width:600px){main::before{-webkit-mask:linear-gradient(#000 72%,transparent),linear-gradient(90deg,transparent calc(50% - var(--w)/2),#000 calc(50% - var(--w)/3.2),#000 calc(50% + var(--w)/3.2),transparent calc(50% + var(--w)/2));-webkit-mask-composite:source-in;mask:linear-gradient(#000 72%,transparent),linear-gradient(90deg,transparent calc(50% - var(--w)/2),#000 calc(50% - var(--w)/3.2),#000 calc(50% + var(--w)/3.2),transparent calc(50% + var(--w)/2));mask-composite:intersect}}
-h1{font:400 clamp(33px,9.4vw,42px)/1.12 var(--serif);margin:0;letter-spacing:-.012em;color:var(--ink)}
-.top p{font:400 18px/1.3 var(--serif);margin:5px 0 0;color:#36534d}
+h1{white-space:nowrap;font:400 clamp(25.5px,7.55vw,42px)/1.12 var(--serif);margin:0;letter-spacing:-.012em;color:var(--ink)}
+.top p{font:400 17px/1.3 var(--serif);margin:5px 0 0;color:#36534d}
 h2{font:400 21px/1.25 var(--serif);color:var(--ink);letter-spacing:-.006em;margin:0 0 14px}
-.top{text-align:center;padding:calc(var(--w)*.235) 0 20px;text-shadow:0 0 14px rgba(243,248,246,.95),0 0 4px rgba(243,248,246,.9)}
+.top{position:relative;padding:calc(var(--w)*.235) 134px 18px 4px;text-shadow:0 0 14px rgba(243,248,246,.95),0 0 4px rgba(243,248,246,.9)}
+.top::after{content:"";position:absolute;right:-6px;bottom:6px;width:138px;aspect-ratio:776/564;background:url(chibi.webp) center/contain no-repeat;pointer-events:none}
 .top:has(~#panel:not([hidden])>#tab-main[hidden]){padding-top:calc(var(--w)*.2)}
 .top:has(~#panel:not([hidden])>#tab-main[hidden]) p{display:none}
+.top:has(~#panel:not([hidden])>#tab-main:not([hidden])){padding-bottom:12px}
+.top:has(~#panel:not([hidden])>#tab-main:not([hidden]))::after{bottom:-44px}
+@media (min-width:600px){.top::after{width:176px}.top{padding-right:180px}}
+@media (max-width:374px){.top::after{width:120px}.top{padding-right:112px}}
 .who{font-size:13.5px;color:var(--mute)}
 #whoBox{text-align:center;padding:10px 0 4px}
 #whoBox .link{font-size:13.5px;min-height:44px;padding:8px 10px}
@@ -64,13 +69,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .dot.run{background:var(--warn);animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#statusCard{background:none;box-shadow:none;text-align:center;padding:0 6px;margin:0 0 22px}
-#statusCard .state{justify-content:center;font-weight:600;font-size:18px}
-#statusCard .sub{margin-top:3px}
-#statusCard .kv{margin-top:3px;font-size:14px;color:#36534d}
-#statusCard .kv b{display:inline;font-size:inherit;font-weight:500;color:var(--mute)}
-#statusCard .kv b::after{content:": "}
-#statusCard .kv div:first-child{display:inline}
+#statusCard{position:relative;margin:0 0 20px}
+.gon{display:inline-flex;align-items:center;gap:5px;min-height:42px;max-width:calc(100% - 122px);padding:7px 10px;text-align:left;font-size:12px;letter-spacing:-.012em;line-height:1.35;color:var(--mute);background:rgba(255,255,255,.86);border:1px solid #d8e8e2;border-radius:18px;box-shadow:0 6px 18px -12px rgba(38,92,80,.35)}
+.gon .dot{width:8px;height:8px;box-shadow:none}
+.gon .lien{white-space:nowrap}
+.gon b{font-weight:600;color:var(--ink)}
+.gon b.bad{color:var(--bad)}
+.gon svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s ease}
+.gon[aria-expanded=true] svg{transform:rotate(180deg)}
+#stateMore{position:relative;margin:12px 0 0;padding:16px 18px}
+@media (min-width:600px){.gon{max-width:calc(100% - 180px);font-size:14px}}
+@media (max-width:374px){.gon{max-width:calc(100% - 112px)}}
 .sub{font-size:13.5px;color:var(--mute);margin-top:6px;overflow-wrap:anywhere}
 .kv{font-size:14.5px;margin-top:10px;overflow-wrap:anywhere}
 .kv b{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:2px}
@@ -274,11 +283,14 @@ body.khoaCuon{overflow:hidden}
 
   <section id="panel" hidden>
    <div id="tab-main">
-    <div class="card" id="statusCard">
+    <div id="statusCard">
+      <button class="gon" type="button" id="gonBtn" aria-expanded="false" aria-controls="stateMore"><span class="dot" id="gonDot"></span><span id="gon">Đang lấy trạng thái…</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="card" id="stateMore" hidden>
       <div class="state"><span class="dot" id="dot"></span><span id="stateText">Đang lấy trạng thái máy shop…</span></div>
       <div class="sub" id="stateSub"></div>
       <div class="kv" id="lastBox" hidden><b>Lượt gần nhất</b><span id="last"></span></div>
       <div class="kv" id="larkBox" hidden><b>Báo Lark</b><span id="lark"></span></div>
+      </div>
     </div>
 
     <div class="card">
@@ -504,6 +516,19 @@ body.khoaCuon{overflow:hidden}
     li.appendChild(el('span', 'tag ' + (du ? 'xong' : 'loi'), du ? 'Hoàn tất' : xong ? 'Cần kiểm tra' : 'Lỗi')); return li;
   }
 
+  // Dong tom tat duoi ten trang: may shop on thi hien luot gan nhat, co chuyen thi hien tinh trang may. Cau la khong dung mau thi hien nguyen van.
+  function veGon(on, running) {
+    var g = $('gon'), s = String((st && st.ganNhat) || ''); g.textContent = ''; $('gonDot').className = $('dot').className;
+    if (stErr || !st || !on || running || !s) { g.appendChild(el('b', stErr || (st && !on) ? 'bad' : '', $('stateText').textContent)); return; }
+    var h = /(?:, | )(\d\d:\d\d)(?::\d\d)?\s*$/.exec(s), phan = s.split(/\s+\|\s+/).map(function (p) { var m = /(\d+)\/(\d+) đơn/.exec(p), san = /TikTok|Shopee/.exec(p); return m ? { chu: (san ? san[0] + ' ' : '') + m[1] + '/' + m[2], hong: m[1] !== m[2] || /lỗi/i.test(p) } : null; });
+    if (phan.indexOf(null) >= 0) { g.textContent = s; return; }
+    g.appendChild(document.createTextNode('Gần nhất: '));
+    phan.forEach(function (p, i) {
+      var x = el('span', 'lien'), cuoi = i === phan.length - 1; x.appendChild(el('b', p.hong ? 'bad' : '', p.chu));
+      x.appendChild(document.createTextNode(cuoi ? (h ? ' · ' + h[1] : '') : ',')); g.appendChild(x); if (!cuoi) g.appendChild(document.createTextNode(' '));
+    });
+  }
+
   function render() {
     if (!me) return;
     var on = song(), running = on && st.dangChay === true, waiting = dangCho();
@@ -515,6 +540,7 @@ body.khoaCuon{overflow:hidden}
     else if (st && !on) sub = (st.dangMo === false ? 'DehoodControl đã đóng lúc ' : 'Mất tín hiệu từ ') + gio(st.capNhat.toMillis()) + '. Cần bật máy và mở app thì mới in được.';
     else if (st) sub = (st.may || 'Máy shop') + (st.ban ? ' • bản ' + st.ban : '') + ' • cập nhật ' + gio(st.capNhat.toMillis());
     $('stateSub').textContent = sub;
+    veGon(on, running);
     show('lastBox', !!(st && st.ganNhat)); var last = $('last'); last.textContent = '';
     String((st && st.ganNhat) || '').split(/\s+\|\s+/).forEach(function (part) { last.appendChild(el('div', '', part)); });
     show('larkBox', !!(st && st.lark)); $('lark').textContent = (st && st.lark) || '';
@@ -1217,6 +1243,7 @@ body.khoaCuon{overflow:hidden}
   Array.prototype.forEach.call(document.querySelectorAll('[data-cmd]'), function (b) {
     b.addEventListener('click', function () { var c = b.getAttribute('data-cmd'); if (c === 'ping') send(c); else ask(c); });
   });
+  $('gonBtn').addEventListener('click', function () { var mo = $('stateMore').hidden; show('stateMore', mo); $('gonBtn').setAttribute('aria-expanded', mo ? 'true' : 'false'); });
   $('schedBtn').addEventListener('click', function () { send($('schedBtn').getAttribute('data-next')); });
 
   $('loginForm').addEventListener('submit', function (e) {
